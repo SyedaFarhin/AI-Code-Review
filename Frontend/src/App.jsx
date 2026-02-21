@@ -15,14 +15,33 @@ function App() {
 }`)
 
   const [ review, setReview ] = useState(``)
+  const [ isLoading, setIsLoading ] = useState(false)
 
   useEffect(() => {
     prism.highlightAll()
   }, [])
 
   async function reviewCode() {
-    const response = await axios.post('http://localhost:3000/ai/get-review', { code })
-    setReview(response.data)
+    setIsLoading(true)
+    try {
+      const response = await axios.post('http://localhost:3000/ai/get-review', { code })
+      
+      // Handle structured JSON response
+      if (response.data && response.data.success && response.data.review) {
+        setReview(response.data.review)
+      } else if (response.data && response.data.success === false) {
+        // Handle error responses
+        setReview(`❌ **Error**: ${response.data.message || 'Unknown error occurred'}`)
+      } else {
+        // Fallback for direct string responses (backward compatibility)
+        setReview(response.data)
+      }
+    } catch (error) {
+      console.error('Frontend Error:', error)
+      setReview(`❌ **Network Error**: Unable to connect to the server. Please check if the backend is running.`)
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -46,8 +65,11 @@ function App() {
             />
           </div>
           <div
-            onClick={reviewCode}
-            className="review">Review</div>
+            onClick={isLoading ? null : reviewCode}
+            className={`review ${isLoading ? 'loading' : ''}`}
+          >
+            {isLoading ? 'Reviewing...' : 'Review'}
+          </div>
         </div>
         <div className="right">
           <Markdown

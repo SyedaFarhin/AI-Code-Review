@@ -52,6 +52,23 @@ main .left .review {
   cursor: pointer;
   user-select: none;
   border-radius: 0.7rem;
+  transition: all 0.3s ease;
+}
+
+main .left .review:hover {
+  background-color: rgb(190, 190, 255);
+  transform: translateY(-2px);
+}
+
+main .left .review.loading {
+  background-color: rgb(255, 200, 100);
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+main .left .review.loading:hover {
+  background-color: rgb(255, 200, 100);
+  transform: none;
 }
 
 
